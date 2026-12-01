@@ -1,0 +1,9 @@
+Package: com.local.trollopen-nodoubletap
+Name: TrollOpen No DoubleTap
+Version: 1.0
+Architecture: iphoneos-arm64
+Description: 把 TrollOpen 的 -handleDoubleTap: 置为空实现，消除双击误触
+Maintainer: local
+Author: local
+Section: Tweaks
+Depends: mobilesubstrate
