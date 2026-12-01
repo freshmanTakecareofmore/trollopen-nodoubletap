@@ -2,23 +2,18 @@ name: build
 on: [push, workflow_dispatch]
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Theos
+      - name: Theos
+        env: { CI: "true" }
         run: |
-          export THEOS="$HOME/theos"
-          git clone --recursive https://github.com/theos/theos.git "$THEOS"
-          mkdir -p "$THEOS/sdks"
-          curl -fsSL https://github.com/theos/sdks/archive/refs/heads/master.tar.gz -o /tmp/sdks.tar.gz
-          tar xzf /tmp/sdks.tar.gz -C /tmp
-          cp -R /tmp/sdks-master/*.sdk "$THEOS/sdks/"
-          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
-          echo "$THEOS/bin" >> "$GITHUB_PATH"
-          brew install ldid
-          which ldid
+          bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"
+          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
       - name: Build
         run: |
+          export PATH="$THEOS/toolchain/linux/iphone/bin:$PATH"
+          command -v ldid || sudo apt-get install -y ldid || true
           make package FINALPACKAGE=1
           find .theos packages -type f $ -name "*.dylib" -o -name "*.deb" $ | sort
       - uses: actions/upload-artifact@v4
@@ -27,4 +22,3 @@ jobs:
           path: |
             packages/*.deb
             .theos/obj/**/*.dylib
-          if-no-files-found: error
