@@ -20,13 +20,10 @@ jobs:
       - name: Build
         run: |
           export PATH="$THEOS/toolchain/linux/iphone/bin:$PATH"
-          command -v ldid || sudo apt-get install -y ldid || true
-          make package FINALPACKAGE=1
-          find .theos packages -type f $ -name "*.dylib" -o -name "*.deb" $ | sort
+          make FINALPACKAGE=1
+          ls -lh .theos/obj/*.dylib
 
       - uses: actions/upload-artifact@v4
         with:
           name: TrollOpenNoDoubleTap
-          path: |
-            packages/*.deb
-            .theos/obj/**/*.dylib
+          path: .theos/obj/**/*.dylib
